@@ -8,6 +8,18 @@ WORKDIR="/workspace"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ENV_DIR="$PROJECT_DIR/environment"
+# Windows Git Bash: переводим пути в формат Docker Desktop.
+HOST_PROJECT_DIR="$PROJECT_DIR"
+HOST_ENV_DIR="$ENV_DIR"
+HOST_DATASET_DIR="$PROJECT_DIR/dataset"
+
+case "$(uname -s)" in
+  MINGW*|MSYS*)
+    HOST_PROJECT_DIR="$(cygpath -m "$PROJECT_DIR")"
+    HOST_ENV_DIR="$(cygpath -m "$ENV_DIR")"
+    HOST_DATASET_DIR="$(cygpath -m "$PROJECT_DIR/dataset")"
+    ;;
+esac
 REBUILD=false
 RESTART=false
 FORCE_CPU=false
@@ -103,7 +115,7 @@ if $REBUILD; then
     --build-arg HTTPS_PROXY= \
     --build-arg http_proxy= \
     --build-arg https_proxy= \
-    -t "$IMAGE" -f "$ENV_DIR/$DOCKERFILE" "$PROJECT_DIR"
+    -t "$IMAGE" -f "$HOST_ENV_DIR/$DOCKERFILE" "$HOST_PROJECT_DIR"
 elif $RESTART; then
   echo "==> Перезапускаю контейнер..."
   docker rm -f "$CONTAINER" 2>/dev/null || true
@@ -116,7 +128,7 @@ if ! image_exists; then
     --build-arg HTTPS_PROXY= \
     --build-arg http_proxy= \
     --build-arg https_proxy= \
-    -t "$IMAGE" -f "$ENV_DIR/$DOCKERFILE" "$PROJECT_DIR"
+    -t "$IMAGE" -f "$HOST_ENV_DIR/$DOCKERFILE" "$HOST_PROJECT_DIR"
 fi
 
 if container_running; then
@@ -153,8 +165,8 @@ if $USE_GPU; then
     $NETWORK_ARGS \
     --gpus all \
     -e NVIDIA_DRIVER_CAPABILITIES=all \
-    -v "$PROJECT_DIR":"$WORKDIR" \
-    -v "$DATASET_DIR":"$WORKDIR/dataset" \
+    -v "$HOST_PROJECT_DIR":"$WORKDIR" \
+    -v "$HOST_DATASET_DIR":"$WORKDIR/dataset" \
     "$IMAGE"
 else
   docker run -d \
@@ -162,8 +174,8 @@ else
     --ipc=host \
     $PORT_ARGS \
     $NETWORK_ARGS \
-    -v "$PROJECT_DIR":"$WORKDIR" \
-    -v "$DATASET_DIR":"$WORKDIR/dataset" \
+    -v "$HOST_PROJECT_DIR":"$WORKDIR" \
+    -v "$HOST_DATASET_DIR":"$WORKDIR/dataset" \
     "$IMAGE"
 fi
 
