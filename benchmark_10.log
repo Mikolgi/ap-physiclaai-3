@@ -1,0 +1,9 @@
+[collect_data] Checkpoint: checkpoints/rl_expert.pt | format: lerobot | seed: 42 | device: cpu
+Traceback (most recent call last):
+  File "/workspace/collect_data.py", line 242, in <module>
+    main()
+  File "/workspace/collect_data.py", line 196, in main
+    writer = LeRobotWriter(args.save_dir)
+  File "/workspace/collect_data.py", line 40, in __init__
+    raise FileExistsError(
+FileExistsError: Путь датасета уже существует: dataset/benchmark_10. Укажите новый путь или удалите незавершённый датасет.

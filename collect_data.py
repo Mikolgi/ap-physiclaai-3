@@ -44,7 +44,27 @@ class LeRobotWriter:
 
         # TODO (Урок 4, часть 1): опишите схему observation.state, action
         # и observation.images.front. Точные требования приведены в уроке.
-        features = ...
+
+        names = [f"joint_{i}" for i in range(1, 8)] + ["gripper"]
+
+        features = {
+            "observation.state": {
+                "dtype": "float32",
+                "shape": (8,),
+                "names": names,
+            },
+            "action": {
+                "dtype": "float32",
+                "shape": (8,),
+                "names": names,
+            },
+            "observation.images.front": {
+                "dtype": "video",
+                "shape": (84, 84, 3),
+                "names": ["height", "width", "channel"],
+            },
+        }
+
         if features is Ellipsis:
             raise NotImplementedError(
                 "Заполните TODO features в LeRobotWriter (см. Урок 4)."
@@ -72,7 +92,14 @@ class LeRobotWriter:
         for obs, state, action in zip(obs_arr, state_arr, act_arr, strict=True):
             # TODO (Урок 4, часть 2): соберите словарь frame с состоянием,
             # действием, изображением и текстовым описанием задачи.
-            frame = ...
+
+            frame = {
+                "observation.state": np.asarray(state, dtype=np.float32),
+                "action": np.asarray(action, dtype=np.float32),
+                "observation.images.front": np.asarray(obs, dtype=np.uint8),
+                "task": "Pick up the cube and place it in the target zone",
+            }
+
             if frame is Ellipsis:
                 raise NotImplementedError(
                     "Заполните TODO frame в LeRobotWriter (см. Урок 4)."
